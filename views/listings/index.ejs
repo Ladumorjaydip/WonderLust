@@ -1,0 +1,54 @@
+<% layout("/layouts/boilerplate") -%>
+    <!-- <form action="/listing/new" method="GET">
+        <button>create new listing</button>
+    </form> -->
+
+    <body>
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h3>All Listings</h3>
+                <% if(currUser) { %>
+                <a href="/listings/new" class="btn btn-success">Create New Listing</a>
+                <% } %>
+            </div>
+            
+            <!-- Debug information -->
+            <div class="alert alert-info">
+                <strong>Debug Info:</strong> Found <%= allListings.length %> listings
+            </div>
+
+            <div class="row row-cols-lg-3 row-cols-md-2 row-cols-sm-1">
+                <% for(let listing of allListings){ %>
+                    <div class="col mb-4">
+                        <a href="/listings/<%= listing._id %>" class="listing-link text-decoration-none">
+                            <div class="card h-100">
+                                <img src="<%= listing.image?.url || 'https://images.unsplash.com/photo-1552733407-5d5c46c3bb3b?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80' %>" 
+                                    class="card-img-top" 
+                                    alt="listing_image" 
+                                    style="width: 100%; height: 200px; object-fit: cover;" 
+                                    onerror="this.src='https://images.unsplash.com/photo-1552733407-5d5c46c3bb3b?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80'"
+                                >
+                                <div class="card-body">
+                                    <p class="card-text">
+                                        <b><%= listing.title%></b><br />
+                                        ₹<%= listing.price ? listing.price.toLocaleString("en-IN") : 'N/A' %>/night
+                                    </p>
+                                    <!-- Debug: Show image URL -->
+                                    <!-- <small class="text-muted">Image: <%= listing.img %></small> -->
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                <% } %>
+            </div>
+
+            <!-- If no listings -->
+            <% if(allListings.length === 0) { %>
+                <div class="text-center py-5">
+                    <h4>No listings found</h4>
+                    <p>Create your first listing or add sample data</p>
+                    <a href="/testListing" class="btn btn-primary">Add Sample Data</a>
+                </div>
+            <% } %>
+        </div>
+    </body>

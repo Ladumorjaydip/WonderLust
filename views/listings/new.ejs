@@ -1,0 +1,31 @@
+ <% layout("/layouts/boilerplate") -%>
+
+<h2>Create New Listing</h2>
+<form action="/listings" method="POST" class="needs-validation" novalidate enctype="multipart/form-data">
+    <div class="mb-3">
+        <label for="title" class="form-label">Title</label>
+        <input type="text" class="form-control" id="title" name="listing[title]" placeholder="Enter title" required>
+    </div>
+    <div class="mb-3">
+        <label for="description" class="form-label">Description</label>
+        <textarea class="form-control" id="description" name="listing[description]" placeholder="Enter description" rows="3" required></textarea>
+    </div>
+
+    <div class="mb-3">
+        <label for="image" class="form-label">Upload Image</label>
+        <input type="file" class="form-control" id="image" name="listing[image]" required>
+    </div>
+    <div class="mb-3">
+        <label for="price" class="form-label">Price per Night</label>
+        <input type="string" class="form-control" id="price" name="listing[price]" placeholder="Enter price" required>
+    </div>
+    <div class="mb-3">
+        <label for="location" class="form-label">Location</label>
+        <input type="text" class="form-control" id="location" name="listing[location]" placeholder="Enter location">
+    </div>
+    <div class="mb-3">
+        <label for="country" class="form-label">Country</label>
+        <input type="text" class="form-control" id="country" name="listing[country]" placeholder="Enter country">
+    </div>
+    <button type="submit" class="btn btn-primary">Add Listing</button>
+</form>
