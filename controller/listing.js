@@ -20,10 +20,34 @@ module.exports.showListing = async (req, res) => {
         })
         .populate('owner');
 
-    if(!listing){
-        req.flash("error","Listing you requuest its does not exist..!")
+    if (!listing) {
+        req.flash("error", "Listing you requested does not exist..!");
+        return res.redirect("/listings");
     }
-    res.render("listings/show.ejs", { listing });
+
+    // Lazy Geocoding: If this listing was created before we added geometry, fetch it now!
+    if (!listing.geometry || !listing.geometry.coordinates || listing.geometry.coordinates.length !== 2) {
+        const locationInfo = `${listing.location}, ${listing.country}`;
+        const geocodingUrl = `https://api.geoapify.com/v1/geocode/search?text=${encodeURIComponent(locationInfo)}&apiKey=${process.env.MAP_API_KEY}`;
+        
+        try {
+            const response = await fetch(geocodingUrl);
+            const result = await response.json();
+            
+            if (result.features && result.features.length > 0) {
+                const feature = result.features[0];
+                listing.geometry = {
+                    type: 'Point',
+                    coordinates: [feature.properties.lon, feature.properties.lat]
+                };
+                await listing.save(); // Save to database for future use
+            }
+        } catch (err) {
+            console.error('Error fetching lazy geocoding data:', err);
+        }
+    }
+
+    res.render("listings/show.ejs", { listing, mapApiKey: process.env.MAP_API_KEY });
 }
 
 // module.exports.createListing = async (req, res) => {
@@ -46,6 +70,26 @@ module.exports.createListing = async (req, res) => {
         }
         
         newListing.owner = req.user._id;
+
+        // Fetch coordinates from Geoapify
+        const locationInfo = `${newListing.location}, ${newListing.country}`;
+        const geocodingUrl = `https://api.geoapify.com/v1/geocode/search?text=${encodeURIComponent(locationInfo)}&apiKey=${process.env.MAP_API_KEY}`;
+        try {
+            const response = await fetch(geocodingUrl);
+            const result = await response.json();
+            if (result.features && result.features.length > 0) {
+                const feature = result.features[0];
+                newListing.geometry = {
+                    type: 'Point',
+                    coordinates: [feature.properties.lon, feature.properties.lat] // GeoJSON expects [longitude, latitude]
+                };
+            } else {
+                newListing.geometry = { type: 'Point', coordinates: [77.2090, 28.6139] }; // Fallback to Delhi
+            }
+        } catch (err) {
+            console.error('Error fetching geocoding data:', err);
+            newListing.geometry = { type: 'Point', coordinates: [77.2090, 28.6139] }; // Fallback to Delhi
+        }
 
         await newListing.save();
         req.flash('success', 'Listing created successfully!');
@@ -105,6 +149,23 @@ module.exports.updateListing = async (req, res) => {
         listing.price = req.body.listing.price;
         listing.location = req.body.listing.location;
         listing.country = req.body.listing.country;
+
+        // Fetch coordinates from Geoapify
+        const locationInfo = `${listing.location}, ${listing.country}`;
+        const geocodingUrl = `https://api.geoapify.com/v1/geocode/search?text=${encodeURIComponent(locationInfo)}&apiKey=${process.env.MAP_API_KEY}`;
+        try {
+            const response = await fetch(geocodingUrl);
+            const result = await response.json();
+            if (result.features && result.features.length > 0) {
+                const feature = result.features[0];
+                listing.geometry = {
+                    type: 'Point',
+                    coordinates: [feature.properties.lon, feature.properties.lat] // GeoJSON expects [longitude, latitude]
+                };
+            }
+        } catch (err) {
+            console.error('Error fetching geocoding data during update:', err);
+        }
 
         await listing.save();
         req.flash('success', 'Listing updated successfully!');

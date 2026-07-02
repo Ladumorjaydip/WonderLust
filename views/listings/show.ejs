@@ -141,4 +141,24 @@
                                         <% } %>
                     </div>
         </div>
+
+        <div class="col-8 offset-3 mb-3">
+            <hr />
+            <h4>Where you'll be</h4>
+            
+            <% 
+                let coords = "[28.6139, 77.2090]";
+                if (listing.geometry && listing.geometry.coordinates && listing.geometry.coordinates.length === 2) {
+                    coords = `[${listing.geometry.coordinates[1]}, ${listing.geometry.coordinates[0]}]`;
+                }
+            %>
+            <div id="map" 
+                 style="height: 400px; width: 100%; border-radius: 10px; z-index: 1;"
+                 data-coordinates="<%- coords %>"
+                 data-api-key="<%= mapApiKey %>"
+                 data-location="<%= listing.location %>, <%= listing.country %>">
+            </div>
+            
+            <script src="/js/map.js"></script>
+        </div>
     </div>
